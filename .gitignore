@@ -5,3 +5,7 @@ dist/
 .env
 .env.*
 .vite/
+
+# Video files
+*.mp4
+*.mov
