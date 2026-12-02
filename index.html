@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#141b24" />
+    <meta
+      name="description"
+      content="Fariz's cozy pixel workspace in Bandung. First-person desk POV with a laptop, earpods playing NIKI, Tuku iced coffee, wooden window, and changing times of day & seasons."
+    />
+    <title>cozy desk — fariz's pixel workspace</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Silkscreen:wght@400;700&family=Syne+Mono&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div
+      id="preloader"
+      class="preloader"
+      role="progressbar"
+      aria-label="Setting up pixel workspace"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <canvas id="preloader-canvas" class="preloader-canvas" width="96" height="64" aria-hidden="true"></canvas>
+      <div class="preloader-bar" aria-hidden="true">
+        <div id="preloader-fill" class="preloader-fill"></div>
+      </div>
+      <div class="preloader-meta">
+        <span id="preloader-count" class="preloader-count">000</span>
+        <span id="preloader-label" class="preloader-label">brewing tuku coffee...</span>
+      </div>
+    </div>
+
+    <main id="workspace-root" class="workspace-root">
+      <h1 class="visually-hidden">Fariz's Cozy Pixel Workspace</h1>
+
+      <div id="stage" class="stage">
+        <canvas
+          id="scene-canvas"
+          class="scene-canvas"
+          aria-hidden="true"
+        ></canvas>
+
+        <!-- Accessible semantic hotspots synchronized to each interactive desk object -->
+        <div id="hotspots-layer" class="hotspots-layer" role="group" aria-label="Interactive desk objects">
+          <button
+            type="button"
+            class="hotspot"
+            data-target="window"
+            aria-label="Wooden forest window — click to cycle weather intensity"
+          ></button>
+          <button
+            type="button"
+            class="hotspot"
+            data-target="lamp"
+            aria-label="Minimalist desk lamp — click to cycle warm lighting"
+          ></button>
+          <button
+            type="button"
+            class="hotspot"
+            data-target="laptop"
+            aria-label="Laptop — click to open or close"
+          ></button>
+          <button
+            type="button"
+            class="hotspot"
+            data-target="earpods"
+            aria-label="Earpods — click to open Backburner music player"
+          ></button>
+          <button
+            type="button"
+            class="hotspot"
+            data-target="books"
+            aria-label="Stacked books and manga — click to view Fariz's reading stack"
+          ></button>
+          <button
+            type="button"
+            class="hotspot"
+            data-target="coffee"
+            aria-label="Iced Tuku coffee — click to take a sip or refill"
+          ></button>
+          <button
+            type="button"
+            class="hotspot"
+            data-target="notebook"
+            aria-label="Field sketch notebook — click to peek at desk notes"
+          ></button>
+        </div>
+
+        <!-- Subtle hover label pill -->
+        <div id="cursor-pill" class="cursor-pill pixel-panel" aria-hidden="true"></div>
+      </div>
+
+      <!-- Top-left Pixel Art environment switchers (Time, Season, Rain/Snow On-Off) -->
+      <nav class="env-bar" aria-label="Time, season, and weather controls">
+        <button
+          type="button"
+          id="btn-time"
+          class="pixel-btn"
+          aria-label="evening — switch time of day"
+          title="Switch time of day (morning, afternoon, evening, night)"
+        >
+          <span id="time-icon" class="btn-icon-slot" aria-hidden="true"></span>
+          <span id="time-label" class="top-btn-text">evening</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-season"
+          class="pixel-btn"
+          aria-label="summer — switch season"
+          title="Switch season (spring, summer, autumn, winter)"
+        >
+          <span id="season-icon" class="btn-icon-slot" aria-hidden="true"></span>
+          <span id="season-label" class="top-btn-text">summer</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-weather"
+          class="pixel-btn weather-btn"
+          aria-pressed="true"
+          aria-label="rainy — toggle rain or snow"
+          title="Toggle rain / snow on or off"
+        >
+          <span id="weather-icon" class="btn-icon-slot" aria-hidden="true"></span>
+          <span id="weather-label" class="top-btn-text">rainy</span>
+        </button>
+      </nav>
+
+      <!-- Top-right Pixel Art audio & utility controls -->
+      <nav class="top-bar" aria-label="Workspace controls">
+        <button
+          type="button"
+          id="btn-rain"
+          class="pixel-btn audio-btn"
+          aria-pressed="false"
+          aria-label="rain — toggle rain ambient sound"
+          title="Rain sound (muted)"
+        >
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M5.5 11.5a3.5 3.5 0 0 1 .4-6.98A4.6 4.6 0 0 1 14.8 6a2.8 2.8 0 0 1-.3 5.5H5.5Z" stroke-linejoin="round" />
+            <path class="audio-active" d="M7 14l-1 2.4M10.5 14l-1 2.4M14 14l-1 2.4" stroke-linecap="round" />
+            <path class="audio-muted" d="M4.5 15.5 15.5 4.5" stroke-linecap="round" />
+          </svg>
+          <span class="top-btn-text">rain</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-music"
+          class="pixel-btn audio-btn"
+          aria-pressed="false"
+          aria-label="music — toggle cozy background music"
+          title="Cozy music (muted)"
+        >
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M8 14.5V6l8-1.5V13" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="6.2" cy="14.8" r="1.8" />
+            <circle cx="14.2" cy="13.3" r="1.8" />
+            <path class="audio-muted" d="M4 16 16 4" stroke-linecap="round" />
+          </svg>
+          <span class="top-btn-text">music</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-about"
+          class="pixel-btn"
+        >
+          about
+        </button>
+
+        <button
+          type="button"
+          id="btn-fullscreen"
+          class="pixel-btn pixel-btn-icon"
+          aria-pressed="false"
+          aria-label="Toggle full screen"
+          title="Full screen"
+        >
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M3.5 7.5V3.5h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </nav>
+
+      <!-- Gentle auto-fading first-time onboarding hint -->
+      <div id="hint-banner" class="hint-banner pixel-panel">
+        <span>click laptop, earpods, tuku, or flip the weather above</span>
+      </div>
+
+      <!-- Mobile horizontal pan helper (only visible on narrow screens) -->
+      <div id="mobile-pan-bar" class="mobile-pan-bar pixel-panel" role="group" aria-label="Desk camera pan">
+        <button type="button" class="pan-btn" data-pan="left">lamp &amp; books</button>
+        <button type="button" class="pan-btn is-active" data-pan="center">laptop &amp; earpods</button>
+        <button type="button" class="pan-btn" data-pan="right">tuku &amp; river</button>
+      </div>
+
+      <!-- Polite live status for subtle interactions -->
+      <div id="status-toast" class="status-toast pixel-panel" role="status" aria-live="polite" aria-atomic="true"></div>
+    </main>
+
+    <!-- Native Pixel Art Modal Dialog: About -->
+    <dialog id="dialog-about" class="cozy-dialog" closedby="any" aria-labelledby="about-title">
+      <div class="dialog-card pixel-dialog-card">
+        <header class="dialog-header">
+          <h1 id="about-title" class="dialog-title">about this desk</h1>
+          <form method="dialog">
+            <button type="submit" class="dialog-close pixel-btn pixel-btn-icon" aria-label="Close" autofocus>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M5 5l10 10M15 5 5 15" stroke-linecap="round" />
+              </svg>
+            </button>
+          </form>
+        </header>
+        <div class="dialog-body about-copy">
+          <p class="about-lead">hey, i'm fariz!</p>
+          <p>
+            product designer by day, chronically curious brain 24/7. currently based in bandung, indonesia.
+          </p>
+          <p>
+            ngl, this whole site started cuz i wanted a tiny pixel corner of the internet that actually feels
+            like my real desk — cozy, lowkey, and zero clutter. just a laptop (yes, you can literally click
+            to open &amp; close it), earpods queuing up niki on loop, an iced tuku coffee sitting on a striped
+            green deskmat, my comfort books &amp; manga stack, and a big wooden cabin window where you can
+            switch the time of day, seasons, and rain whenever the vibe calls for it.
+          </p>
+          <p>
+            everything here is illustrated in pixel art so you can slow down, click around, turn on the rain
+            or music, and romanticize your screen time a little.
+          </p>
+          <p>
+            vibing with this setup or wanna build something cool together? slide into my socials:
+          </p>
+          <p class="about-socials">
+            <a href="https://instagram.com/farizoctavy" target="_blank" rel="noopener noreferrer" class="wavy-link">@farizoctavy</a>
+            <span>and</span>
+            <a href="https://instagram.com/sskyblvve" target="_blank" rel="noopener noreferrer" class="wavy-link">@sskyblvve</a>
+          </p>
+        </div>
+        <footer class="dialog-footer">
+          <span class="dialog-meta">bandung · cozy laptop · niki on earpods</span>
+        </footer>
+      </div>
+    </dialog>
+
+    <!-- Native Pixel Art Modal Dialog: Books & Notebook -->
+    <dialog id="dialog-inspector" class="cozy-dialog cozy-dialog-wide" closedby="any" aria-labelledby="inspector-title">
+      <div class="dialog-card pixel-dialog-card">
+        <header class="dialog-header">
+          <div class="dialog-title-group">
+            <span id="inspector-kicker" class="dialog-kicker"></span>
+            <h1 id="inspector-title" class="dialog-title">workspace detail</h1>
+          </div>
+          <form method="dialog">
+            <button type="submit" class="dialog-close pixel-btn pixel-btn-icon" aria-label="Close" autofocus>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M5 5l10 10M15 5 5 15" stroke-linecap="round" />
+              </svg>
+            </button>
+          </form>
+        </header>
+        <div id="inspector-body" class="dialog-body"></div>
+      </div>
+    </dialog>
+
+    <!-- Offscreen audio-only YouTube IFrame API container (stays alive while dialog closes) -->
+    <div class="yt-audio-host" aria-hidden="true">
+      <div id="yt-backburner-engine"></div>
+    </div>
+
+    <!-- Native Pixel Art Modal Dialog: Pixel Music Player Card (NIKI - Backburner) -->
+    <dialog id="dialog-earpods" class="cozy-dialog cozy-dialog-player" closedby="any" aria-labelledby="earpods-title">
+      <div class="dialog-card pixel-dialog-card music-card">
+        <header class="dialog-header music-card-header">
+          <span class="dialog-kicker">earpods · now playing</span>
+          <form method="dialog">
+            <button type="submit" class="dialog-close pixel-btn pixel-btn-icon" aria-label="Close" autofocus>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M5 5l10 10M15 5 5 15" stroke-linecap="round" />
+              </svg>
+            </button>
+          </form>
+        </header>
+
+        <div class="dialog-body music-card-body">
+          <!-- Official NIKI Nicole Album Cover (1:1) -->
+          <div class="music-cover-frame">
+            <img
+              src="/backburner-cover.jpg"
+              alt="Nicole album cover for Backburner by NIKI"
+              class="music-cover-img"
+              width="600"
+              height="600"
+              loading="lazy"
+              decoding="async"
+            />
+            <div id="earpods-unplugged-badge" class="unplugged-overlay" hidden>
+              <span>earpods unplugged</span>
+              <small>open laptop to listen</small>
+            </div>
+          </div>
+
+          <!-- Track title, artist & pixel heart -->
+          <div class="music-title-row">
+            <div class="music-title-stack">
+              <h1 id="earpods-title" class="music-track-title">Backburner</h1>
+              <p class="music-track-artist">NIKI · Nicole (2022)</p>
+            </div>
+            <button
+              type="button"
+              id="earpods-heart"
+              class="pixel-icon-btn heart-btn"
+              aria-pressed="true"
+              aria-label="Favorite Backburner"
+              title="Favorite"
+            >
+              <svg viewBox="0 0 16 14" shape-rendering="crispEdges" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M2 0h4v2h2v2h0V2h2V0h4v2h2v4h-2v2h-2v2h-2v2H9v2H7v-2H6v-2H4V8H2V6H0V2h2V0Z"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Progress scrubber bar with live clock -->
+          <div class="music-progress-wrap">
+            <input
+              type="range"
+              id="earpods-scrubber"
+              class="music-scrubber"
+              min="0"
+              max="1000"
+              value="0"
+              aria-label="Seek Backburner playback position"
+            />
+            <div class="music-time-row">
+              <span id="earpods-time-cur">0:00</span>
+              <span id="earpods-time-dur">3:57</span>
+            </div>
+          </div>
+
+          <!-- Reference-inspired Pixel Transport Controls -->
+          <div class="music-transport" role="group" aria-label="Playback controls">
+            <button
+              type="button"
+              id="earpods-shuffle"
+              class="pixel-icon-btn"
+              aria-pressed="false"
+              aria-label="Shuffle"
+              title="Single track mode"
+            >
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+                <path d="M3 6h3.5l7 8H17M17 6h-3.5l-2 2.3M3 14h3.5l2-2.3M15 4l2 2-2 2M15 12l2 2-2 2" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              id="earpods-restart"
+              class="pixel-icon-btn"
+              aria-label="Restart track"
+              title="Restart from 0:00"
+            >
+              <svg viewBox="0 0 20 20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="4" y="4" width="2" height="12" />
+                <path d="M15 4v12h-2v-2h-2v-2H9v-1H7V9h2V8h2V6h2V4h2Z" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              id="earpods-play"
+              class="pixel-btn music-play-btn"
+              aria-pressed="false"
+              aria-label="Play Backburner"
+            >
+              <svg class="play-glyph" viewBox="0 0 20 20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                <path d="M6 4h2v2h2v1h2v1h2v1h1v2h-1v1h-2v1h-2v1H8v2H6V4Z" />
+              </svg>
+              <svg class="pause-glyph" viewBox="0 0 20 20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="5" y="4" width="3.5" height="12" />
+                <rect x="11.5" y="4" width="3.5" height="12" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              id="earpods-next"
+              class="pixel-icon-btn"
+              aria-label="Replay track"
+              title="Replay track"
+            >
+              <svg viewBox="0 0 20 20" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="14" y="4" width="2" height="12" />
+                <path d="M5 4v12h2v-2h2v-2h2v-1h2V9h-2V8H9V6H7V4H5Z" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              id="earpods-repeat"
+              class="pixel-icon-btn is-active"
+              aria-pressed="true"
+              aria-label="Repeat Backburner"
+              title="Repeat on"
+            >
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+                <path d="M4 10V7h11M13 5l2 2-2 2M16 10v3H5M7 15l-2-2 2-2" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Reference-inspired Pixel Waveform Bar Strip -->
+          <div class="music-wave-row" aria-hidden="true">
+            <span class="music-wave-badge">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <circle cx="10" cy="10" r="8" stroke-opacity="0.45" />
+                <path d="M6.2 8.2c2.5-.8 5.4-.6 7.8.6M6.8 11c2-.6 4.4-.4 6.4.5M7.5 13.6c1.5-.4 3.4-.3 4.8.4" />
+              </svg>
+            </span>
+            <canvas id="backburner-wave-canvas" class="music-wave-canvas" width="160" height="28"></canvas>
+          </div>
+
+          <!-- Subtle player status -->
+          <div class="music-footer-meta">
+            <span id="earpods-api-status" class="earpods-api-status">ready · earpods plugged in</span>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
