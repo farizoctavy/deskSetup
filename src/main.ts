@@ -105,6 +105,13 @@ function main(): void {
     hintBanner.classList.remove('is-visible');
   };
 
+  const syncAudioButtons = () => {
+    btnRain.setAttribute('aria-pressed', String(state.rainAudioEnabled));
+    btnRain.title = `Ambience sound: rain & river (${state.rainAudioEnabled ? 'on' : 'off'})`;
+    btnMusic.setAttribute('aria-pressed', String(state.musicAudioEnabled));
+    btnMusic.title = `Lo-fi music (${state.musicAudioEnabled ? 'on' : 'off'})`;
+  };
+
   // Earpods NIKI — Backburner Audio Player
   // Auto-mutes procedural lo-fi when Backburner plays; auto-opens laptop if Play pressed while closed
   const earpodsPlayer = new EarPodsPlayerModalController(
@@ -112,8 +119,7 @@ function main(): void {
     () => {
       if (state.musicAudioEnabled) {
         state.musicAudioEnabled = audio.setMusicEnabled(false);
-        btnMusic.setAttribute('aria-pressed', 'false');
-        btnMusic.title = 'Cozy music (muted)';
+        syncAudioButtons();
       }
     },
     () => {
@@ -134,15 +140,17 @@ function main(): void {
     btnSeason.setAttribute('aria-label', `${state.season} — switch season`);
 
     const isPrecipOn = state.rainIntensity !== 'off';
-    const wText = isPrecipOn ? (state.season === 'winter' ? 'snowy' : 'rainy') : 'clear';
+    const isSnow = state.season === 'winter';
+    const wText = isPrecipOn ? (isSnow ? 'snowy' : 'rainy') : 'clear';
     weatherLabel.textContent = wText;
     weatherIcon.innerHTML = isPrecipOn
-      ? state.season === 'winter'
+      ? isSnow
         ? SEASON_ICONS.winter
         : WEATHER_ICON_RAIN
       : WEATHER_ICON_CLEAR;
     btnWeather.setAttribute('aria-pressed', String(isPrecipOn));
-    btnWeather.setAttribute('aria-label', `${wText} — toggle ${state.season === 'winter' ? 'snow' : 'rain'}`);
+    btnWeather.setAttribute('aria-label', `weather: ${wText}`);
+    btnWeather.title = `Weather: ${wText} — click to ${isPrecipOn ? 'clear the sky' : isSnow ? 'make it snow' : 'make it rain'}`;
   };
   syncEnvButtons();
 
@@ -163,12 +171,12 @@ function main(): void {
     if (id === 'window') {
       if (state.rainIntensity === 'off') {
         return state.season === 'winter'
-          ? 'clear winter window — click to turn snow on'
-          : 'clear forest window — click to turn rain on';
+          ? 'clear winter window — click to make it snow'
+          : 'clear forest window — click to make it rain';
       }
       return state.season === 'winter'
-        ? 'snowy forest window — click to adjust snow / turn off'
-        : 'rainy forest window — click to adjust rain / turn off';
+        ? 'snowy forest window — click to change how hard it snows'
+        : 'rainy forest window — click to change how hard it rains';
     }
     return HOTSPOT_LABELS[id];
   };
@@ -272,14 +280,15 @@ function main(): void {
     audio.setRainIntensity(state.rainIntensity);
     syncEnvButtons();
     const isSnow = state.season === 'winter';
+    const hearHint = state.rainAudioEnabled ? '' : ' — turn on ambience to hear it';
     showToast(
       state.rainIntensity === 'off'
         ? isSnow
-          ? 'snow: off — clear winter sky'
-          : 'rain: off — clear forest sky'
+          ? 'weather: clear — crisp winter sky'
+          : 'weather: clear — no more rain'
         : isSnow
-          ? 'snow: on — falling softly'
-          : 'rain: on — cozy rainfall',
+          ? `weather: snowy${hearHint || ' — falling softly'}`
+          : `weather: rainy${hearHint || ' — cozy rainfall'}`,
     );
   });
 
@@ -288,9 +297,14 @@ function main(): void {
     dismissHint();
     const next = !state.rainAudioEnabled;
     state.rainAudioEnabled = audio.setRainEnabled(next, state.rainIntensity);
-    btnRain.setAttribute('aria-pressed', String(state.rainAudioEnabled));
-    btnRain.title = state.rainAudioEnabled ? 'Rain sound (on)' : 'Rain sound (muted)';
-    showToast(state.rainAudioEnabled ? 'rain & river audio on' : 'rain audio muted');
+    syncAudioButtons();
+    const ambienceOnMsg =
+      state.rainIntensity === 'off'
+        ? 'ambience on — river sounds (weather is clear)'
+        : state.season === 'winter'
+          ? 'ambience on — snowfall & river sounds'
+          : 'ambience on — rain & river sounds';
+    showToast(state.rainAudioEnabled ? ambienceOnMsg : 'ambience off');
   });
 
   btnMusic.addEventListener('click', () => {
@@ -298,15 +312,19 @@ function main(): void {
     const next = !state.musicAudioEnabled;
     if (next) earpodsPlayer.pauseIfPlaying();
     state.musicAudioEnabled = audio.setMusicEnabled(next);
-    btnMusic.setAttribute('aria-pressed', String(state.musicAudioEnabled));
-    btnMusic.title = state.musicAudioEnabled ? 'Cozy music (on)' : 'Cozy music (muted)';
-    showToast(state.musicAudioEnabled ? 'cozy lo-fi piano on' : 'music muted');
+    syncAudioButtons();
+    showToast(state.musicAudioEnabled ? 'music on — cozy lo-fi piano' : 'music off');
   });
 
   btnAbout.addEventListener('click', () => {
     dismissHint();
     if (!aboutDialog.open) aboutDialog.showModal();
   });
+
+  // Hide the fullscreen toggle where the API is unavailable (e.g. iPhone Safari) to free up top-bar space
+  if (!document.fullscreenEnabled) {
+    btnFullscreen.hidden = true;
+  }
 
   btnFullscreen.addEventListener('click', async () => {
     dismissHint();
@@ -346,8 +364,7 @@ function main(): void {
           stoppedMusic = earpodsPlayer.handleLaptopClosed();
           if (state.musicAudioEnabled) {
             state.musicAudioEnabled = audio.setMusicEnabled(false);
-            btnMusic.setAttribute('aria-pressed', 'false');
-            btnMusic.title = 'Cozy music (muted)';
+            syncAudioButtons();
             stoppedMusic = true;
           }
         } else {
@@ -423,8 +440,8 @@ function main(): void {
         const label =
           next === 'off'
             ? isSnow
-              ? 'snow: off — clear sky'
-              : 'rain: off — clear sky'
+              ? 'weather: clear — crisp winter sky'
+              : 'weather: clear — no more rain'
             : next === 'drizzle'
               ? isSnow
                 ? 'outside: light snowflakes'

@@ -239,6 +239,15 @@ body {
   justify-content: center;
 }
 
+.pixel-btn[hidden] {
+  display: none;
+}
+
+/* Text label on desktop, info icon on phones */
+.about-btn .about-icon {
+  display: none;
+}
+
 /* Floating top-left & top-right Pixel Art control bars */
 .env-bar {
   position: fixed;
@@ -422,6 +431,47 @@ body {
   #btn-music .top-btn-text,
   #btn-weather .top-btn-text {
     display: none;
+  }
+}
+
+/* Phones: every top control becomes icon-only so the left and right bars never collide */
+@media (max-width: 600px) {
+  .top-btn-text {
+    display: none;
+  }
+
+  .env-bar .pixel-btn,
+  .top-bar .pixel-btn {
+    width: 38px;
+    padding: 0;
+  }
+
+  .about-btn .about-icon {
+    display: block;
+  }
+}
+
+@media (max-width: 360px) {
+  .env-bar {
+    left: 8px;
+    gap: 4px;
+  }
+
+  .top-bar {
+    right: 8px;
+    gap: 4px;
+  }
+
+  .env-bar .pixel-btn,
+  .top-bar .pixel-btn {
+    width: 36px;
+    min-inline-size: 36px;
+    min-block-size: 36px;
+  }
+
+  .pan-btn {
+    padding: 0 6px;
+    font-size: 0.56rem;
   }
 }
 

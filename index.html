@@ -126,8 +126,8 @@
           id="btn-weather"
           class="pixel-btn weather-btn"
           aria-pressed="true"
-          aria-label="rainy — toggle rain or snow"
-          title="Toggle rain / snow on or off"
+          aria-label="weather: rainy"
+          title="Weather: rainy — click to clear the sky"
         >
           <span id="weather-icon" class="btn-icon-slot" aria-hidden="true"></span>
           <span id="weather-label" class="top-btn-text">rainy</span>
@@ -141,15 +141,15 @@
           id="btn-rain"
           class="pixel-btn audio-btn"
           aria-pressed="false"
-          aria-label="rain — toggle rain ambient sound"
-          title="Rain sound (muted)"
+          aria-label="ambience sound (rain &amp; river)"
+          title="Ambience sound: rain &amp; river (off)"
         >
           <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <path d="M5.5 11.5a3.5 3.5 0 0 1 .4-6.98A4.6 4.6 0 0 1 14.8 6a2.8 2.8 0 0 1-.3 5.5H5.5Z" stroke-linejoin="round" />
-            <path class="audio-active" d="M7 14l-1 2.4M10.5 14l-1 2.4M14 14l-1 2.4" stroke-linecap="round" />
-            <path class="audio-muted" d="M4.5 15.5 15.5 4.5" stroke-linecap="round" />
+            <path d="M3 7.5V12.5h3l4 3.5V4L6 7.5H3Z" stroke-linejoin="round" />
+            <path class="audio-active" d="M13 7.5a3.5 3.5 0 0 1 0 5M15.4 5.2a6.6 6.6 0 0 1 0 9.6" stroke-linecap="round" />
+            <path class="audio-muted" d="M13 7.5l4 5M17 7.5l-4 5" stroke-linecap="round" />
           </svg>
-          <span class="top-btn-text">rain</span>
+          <span class="top-btn-text">ambience</span>
         </button>
 
         <button
@@ -157,8 +157,8 @@
           id="btn-music"
           class="pixel-btn audio-btn"
           aria-pressed="false"
-          aria-label="music — toggle cozy background music"
-          title="Cozy music (muted)"
+          aria-label="lo-fi music"
+          title="Lo-fi music (off)"
         >
           <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
             <path d="M8 14.5V6l8-1.5V13" stroke-linecap="round" stroke-linejoin="round" />
@@ -172,9 +172,14 @@
         <button
           type="button"
           id="btn-about"
-          class="pixel-btn"
+          class="pixel-btn about-btn"
+          aria-label="About this desk"
         >
-          about
+          <svg class="icon about-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="10" cy="10" r="6.8" />
+            <path d="M10 9v4.6M10 6.3v.4" stroke-linecap="round" />
+          </svg>
+          <span class="top-btn-text">about</span>
         </button>
 
         <button
@@ -233,8 +238,8 @@
             switch the time of day, seasons, and rain whenever the vibe calls for it.
           </p>
           <p>
-            everything here is illustrated in pixel art so you can slow down, click around, turn on the rain
-            or music, and romanticize your screen time a little.
+            everything here is illustrated in pixel art so you can slow down, click around, make it rain, put on
+            some ambience or music, and romanticize your screen time a little.
           </p>
           <p>
             vibing with this setup or wanna build something cool together? slide into my socials:
